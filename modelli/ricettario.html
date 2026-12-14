@@ -254,7 +254,7 @@ function disegna() {
       <div class="corpo">
         <h3>${sicuro(r.nome)}</h3>
         <div class="riga">
-          <span class="tenue" style="display:inline-flex; align-items:center; gap:4px">${r.tempo ? icona("orologio", 13) + testoTempo(r.tempo) : ""}${r.link ? `<span style="color:var(--arancio-chiaro); margin-left:4px">${icona(eVideo(r.link) ? "video" : "link", 13)}</span>` : ""}</span>
+          <span class="tenue" style="display:inline-flex; align-items:center; gap:4px">${r.tempo ? icona("orologio", 13) + testoTempo(r.tempo) : ""}${r.link ? `<span style="display:inline-flex; align-items:center; gap:3px; color:var(--arancio-chiaro); margin-left:6px; font-size:12px">${icona(eVideo(r.link) ? "video" : "link", 13)}${eVideo(r.link) ? "video" : "link"}</span>` : ""}</span>
           <span class="pallini">${(r.gruppi || []).map(k => `<span class="pallino" title="${sicuro(gruppo(k)?.n)}" style="background:${gruppo(k)?.c}"></span>`).join("")}</span>
         </div>
         ${stato || nonVeg ? `<div class="tags">${stato}${nonVeg}</div>` : ""}
