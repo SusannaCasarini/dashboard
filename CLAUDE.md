@@ -54,7 +54,7 @@ Repository PUBBLICO: non scrivere mai qui dati dei fogli, nomi, importi o passwo
   1. `BFD_PW_RICETTARIO=… node build/ricettario-estrai.js /tmp/ricettario-dati` → ricrea `ricette.json` e `foto/<id>.jpg` dalla pagina.
   2. Aggiungi/modifica le ricette in `ricette.json` (campi: id, nome, stato provare|abituale|speciale, tipi, stagioni, gruppi,
      tempo, porzioni, ingredienti[], procedimento, note, link, proprieta{sintesi, nutrienti[{n,perche}], abbinamento},
-     nonVegani[{ing, alt, fuori?}]) e le foto in `foto/<id>.jpg` (~440 px, qualità ~62).
+     nonVegani[{ing, alt, fuori?}]) e le foto in `foto/<id>.jpg` (~440 px, qualità ~62). `copertina.jpg` = illustrazione in cima alla pagina "Plum Bites" (anche lei solo nella cartella dati).
   3. `BFD_PW_RICETTARIO=… node build/ricettario.js /tmp/ricettario-dati`, controlla con `git status` che cambi solo
      `ricettario/index.html`, commit e push su `main`.
 - La password la conosce Susanna: non scriverla mai qui.

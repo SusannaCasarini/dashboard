@@ -5,7 +5,7 @@
  *
  * La pagina ricettario/index.html è l'unica copia delle ricette (cifrata).
  * Questo script la decifra con la password e ricrea, FUORI dal repository:
- *   <cartella-dati>/ricette.json   e   <cartella-dati>/foto/<id>.jpg
+ *   <cartella-dati>/ricette.json, <cartella-dati>/foto/<id>.jpg e copertina.jpg (se c'è)
  * Poi si aggiungono/modificano le ricette e si rigenera con build/ricettario.js.
  *
  * Funzioni usate:
@@ -46,5 +46,6 @@ for (const r of dati.ricette) {
     foto++;
   }
 }
+if (dati.copertina) fs.writeFileSync(path.join(OUT, 'copertina.jpg'), Buffer.from(dati.copertina.split(',')[1], 'base64'));
 fs.writeFileSync(path.join(OUT, 'ricette.json'), JSON.stringify(dati.ricette, null, 0));
 console.log('Recuperate ' + dati.ricette.length + ' ricette e ' + foto + ' foto in ' + OUT);

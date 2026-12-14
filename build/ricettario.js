@@ -40,6 +40,9 @@ for (const r of ricette) {
 
 const oggi = new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
 const dati = { aggiornato: oggi, ricette };
+// copertina.jpg (facoltativa) = immagine grande in cima alla pagina
+const fileCopertina = path.join(DATI_DIR, 'copertina.jpg');
+if (fs.existsSync(fileCopertina)) dati.copertina = 'data:image/jpeg;base64,' + fs.readFileSync(fileCopertina).toString('base64');
 const sicuro = (d) => JSON.stringify(d).replace(/</g, '\\u003c');   // un testo non può chiudere lo <script>
 
 const modello = fs.readFileSync(path.join(RADICE, 'modelli', 'ricettario.html'), 'utf8');
