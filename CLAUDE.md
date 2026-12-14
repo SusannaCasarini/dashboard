@@ -49,9 +49,16 @@ Repository PUBBLICO: non scrivere mai qui dati dei fogli, nomi, importi o passwo
 - Senza password (scelta di Susanna): si rigenera sempre insieme al calendario con `node build/calendario.js …`.
 
 # Ricettario (pagina cifrata, aggiornamento SOLO su richiesta di Susanna) – `ricettario/`
-- Copia in sola lettura del Ricettario su Claude (artifact `8ebb089b-69b3-455c-8bc8-b676b02caa7a`, collezione `ricette`).
-- Ricette e foto sono anche di altri siti: MAI in chiaro nel repository. Prepara fuori dal repo una cartella con
-  `ricette.json` (i documenti della collezione, con il loro `id`, senza il campo `foto`) e `foto/<id>.jpg`
-  (foto rimpicciolite, ~440 px, qualità ~62, per tenere la pagina leggera).
-- `BFD_PW_RICETTARIO=… node build/ricettario.js <cartella>` (la password la conosce Susanna, non scriverla mai qui),
-  poi controlla con `git status` che cambi solo `ricettario/index.html`, commit e push su `main`.
+- Dal 14/12/2026 l'UNICA copia delle ricette è la pagina cifrata `ricettario/index.html` (il vecchio artifact su Claude non si usa più).
+- Ricette e foto sono anche di altri siti: MAI in chiaro nel repository. Si lavora in una cartella fuori dal repo:
+  1. `BFD_PW_RICETTARIO=… node build/ricettario-estrai.js /tmp/ricettario-dati` → ricrea `ricette.json` e `foto/<id>.jpg` dalla pagina.
+  2. Aggiungi/modifica le ricette in `ricette.json` (campi: id, nome, stato provare|abituale|speciale, tipi, stagioni, gruppi,
+     tempo, porzioni, ingredienti[], procedimento, note, link, proprieta{sintesi, nutrienti[{n,perche}], abbinamento},
+     nonVegani[{ing, alt, fuori?}]) e le foto in `foto/<id>.jpg` (~440 px, qualità ~62).
+  3. `BFD_PW_RICETTARIO=… node build/ricettario.js /tmp/ricettario-dati`, controlla con `git status` che cambi solo
+     `ricettario/index.html`, commit e push su `main`.
+- La password la conosce Susanna: non scriverla mai qui.
+- Regole di Susanna: tutto in italiano (tradurre fedelmente), trascrizione fedele (niente correzioni, parti mancanti restano
+  mancanti), ingredienti non vegani nel campo `nonVegani` con un'alternativa (escono in rosso), foto senza volti.
+- Instagram: `https://www.instagram.com/reel/<codice>/embed/captioned/` mostra la didascalia senza login (i commenti no);
+  la foto si ritaglia dallo screenshot di quella pagina.
