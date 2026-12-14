@@ -46,8 +46,8 @@
   /* barra di ricerca e filtri */
   .cerca { display: flex; gap: 8px; margin: 10px 0; }
   .cerca input { flex-grow: 1; height: 46px; border-radius: 14px; border: 1px solid var(--bordo); background: var(--card); padding: 0 14px; font-size: 15px; }
-  .schede { display: flex; gap: 4px; padding: 4px; background: var(--card); border-radius: 16px; margin-bottom: 10px; overflow-x: auto; }
-  .schede button { flex: 1; height: 38px; border: none; border-radius: 12px; background: transparent; color: #C9CBD0; font-size: 13px; white-space: nowrap; padding: 0 10px; cursor: pointer; }
+  .schede { display: flex; gap: 2px; padding: 4px; background: var(--card); border-radius: 16px; margin-bottom: 10px; overflow-x: auto; }
+  .schede button { flex: 1 1 auto; height: 38px; border: none; border-radius: 12px; background: transparent; color: #C9CBD0; font-size: 12px; white-space: nowrap; padding: 0 7px; cursor: pointer; }
   .schede button.attiva { background: var(--arancio); color: var(--sfondo); font-weight: 600; }
   .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
   .chips.a-capo { flex-wrap: wrap; overflow: visible; }
@@ -90,6 +90,7 @@
   #stato { font-size: 12px; color: var(--tenue); margin-top: 6px; }
   #stato:empty { display: none; }
   #stato.errore { color: var(--rosso); }
+  @media (max-width: 380px) { .schede button { font-size: 11px; padding: 0 4px; } }
 </style>
 </head>
 <body>
@@ -132,6 +133,7 @@ const TIPI = [
   { k: "dolce",     n: "Dolce",     ico: "dolce" },
 ];
 const STATI = [
+  { k: "evidenza", n: "In evidenza" },
   { k: "tutte", n: "Tutte" },
   { k: "festivita", n: "Festività" },
   { k: "healthy", n: "Healthy" },
@@ -181,7 +183,7 @@ function bollo(nome, c, bg, dim) { return `<span class="bollo" style="width:${di
 // =====================================================================
 const DATI = /*__DATI__*/null;
 let ricette = [];
-const filtri = { sez: "", stato: "tutte", tipo: "", stagioni: [], gruppi: [], tempo: "" };
+const filtri = { sez: "", stato: "evidenza", tipo: "", stagioni: [], gruppi: [], tempo: "" };
 
 // =====================================================================
 // 3) AIUTI
@@ -261,6 +263,9 @@ function passaFiltri(r) {
   if (filtri.stato === "lista") {
     // nella lista completa la sezione si sceglie con i pulsanti "Healthy / Festività / Altre"
     if (filtri.sez === "altre" ? r.sezione : (filtri.sez && r.sezione !== filtri.sez)) return false;
+  } else if (filtri.stato === "evidenza") {
+    // "evidenza" è un numero (1, 2, 3…) = posizione nella scheda In evidenza
+    if (!r.evidenza) return false;
   } else if (filtri.stato !== "tutte" && r.sezione !== filtri.stato) return false;
   if (filtri.tipo && !(r.tipi || []).includes(filtri.tipo)) return false;
   // stagione: una ricetta senza stagioni va bene tutto l'anno
@@ -286,8 +291,9 @@ function disegna() {
   document.getElementById("filtri-attivi").innerHTML = attivi
     ? `<div class="riga" style="margin-top:8px"><span class="tenue">${[...filtri.stagioni.map(s => STAGIONI.find(x => x.k === s).n), ...filtri.gruppi.map(g => gruppo(g).n), filtri.tempo ? TEMPI.find(t => t.k === filtri.tempo).n : ""].filter(Boolean).join(" · ")}</span><button class="btn" style="height:32px" data-azione="azzera">Azzera</button></div>` : "";
 
-  const lista = ricette.filter(passaFiltri).sort((a, b) => a.nome.localeCompare(b.nome));
-  document.getElementById("conteggio").textContent = `${ricette.length} ricette${lista.length !== ricette.length ? ` · ${lista.length} mostrate` : ""}`;
+  const lista = ricette.filter(passaFiltri).sort((a, b) =>
+    filtri.stato === "evidenza" ? a.evidenza - b.evidenza : a.nome.localeCompare(b.nome));
+  document.getElementById("conteggio").textContent = `${ricette.length} ricette`;
   let html = "";
   for (const r of lista) {
     const nonVeg = (r.nonVegani || []).length ? `<span class="tag" style="background:#3D1C1E; color:var(--rosso)">non vegana</span>` : "";
