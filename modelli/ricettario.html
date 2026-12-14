@@ -54,7 +54,7 @@
   .schede .s-tutte { --c: var(--arancio); --f: var(--arancio-sfondo); }
   .schede .s-festivita { --c: #B79CFF; --f: #2A2240; }
   .schede .s-healthy { --c: #7BD88F; --f: #173226; }
-  .cappellino { position: absolute; top: -17px; left: -13px; width: 30px; height: 26px; transform: rotate(-22deg); pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
+  .cappellino { position: absolute; top: -18px; left: -12px; width: 36px; height: 31px; transform: rotate(-20deg); pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
   .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
   .chips.a-capo { flex-wrap: wrap; overflow: visible; }
   .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--bordo); background: var(--card2); color: #C9CBD0; font-size: 13px; cursor: pointer; white-space: nowrap; }
@@ -139,11 +139,11 @@ const TIPI = [
   { k: "dolce",     n: "Dolce",     ico: "dolce" },
 ];
 // cappellino di Babbo Natale sulla scheda "In evidenza"
-const CAPPELLINO = '<svg class="cappellino" viewBox="0 0 30 26" aria-hidden="true"><path d="M3 20 C6 9 13 3 21 4 C25 5 27 9 26 13 C23 10 19 10 17 13 C15 16 15 18 15 20 Z" fill="#E5323B"/><path d="M8 13 C10 9 14 6 18 6" stroke="#FF7A80" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/><rect x="1" y="18" width="17" height="6" rx="3" fill="#F7F4EF"/><circle cx="26" cy="14" r="3.4" fill="#F7F4EF"/></svg>';
+const CAPPELLINO = '<svg class="cappellino" viewBox="0 0 40 34" aria-hidden="true"><defs><linearGradient id="cr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF5A63"/><stop offset="1" stop-color="#B3121C"/></linearGradient><radialGradient id="cp" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DDE3EA"/></radialGradient></defs><path d="M5 25 C6 15 11 7 19 5 C26 3 32 6 34 11 C35 14 34 17 33 19 C31 15 28 13 25 14 C21 15 20 20 21 25 Z" fill="url(#cr)"/><path d="M10 18 C12 12 16 8.5 21 7.5" stroke="#FF9AA0" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".75"/><path d="M3 24 q2.2-2.6 4.4 0 q2.2-2.6 4.4 0 q2.2-2.6 4.4 0 q2.2-2.6 4.4 0 q2.2-2.6 4.4 0 v5.5 q-2.2 2.6-4.4 0 q-2.2 2.6-4.4 0 q-2.2 2.6-4.4 0 q-2.2 2.6-4.4 0 q-2.2 2.6-4.4 0 z" fill="url(#cp)"/><g fill="url(#cp)"><circle cx="33" cy="21" r="3.2"/><circle cx="36" cy="19.5" r="2.6"/><circle cx="34.5" cy="23.6" r="2.6"/><circle cx="31" cy="23.2" r="2.3"/><circle cx="34" cy="20.8" r="2.8"/></g></svg>';
 const STATI = [
   { k: "evidenza", n: "In evidenza" },
   { k: "tutte", n: "Tutte" },
-  { k: "festivita", n: "Festività" },
+  { k: "festivita", n: "Sfiziose" },
   { k: "healthy", n: "Healthy" },
 ];
 const STAGIONI = [
@@ -233,7 +233,7 @@ function videoInstagram(url) {
 }
 // Etichetta della sezione (campo "sezione": "festivita" o "healthy")
 function etichettaSezione(r) {
-  if (r.sezione === "festivita") return `<span class="tag" style="background:#2A2240; color:#B79CFF">festività</span>`;
+  if (r.sezione === "festivita") return `<span class="tag" style="background:#2A2240; color:#B79CFF">sfiziose</span>`;
   if (r.sezione === "healthy") return `<span class="tag" style="background:#173226; color:#7BD88F">healthy</span>`;
   return "";
 }
@@ -323,7 +323,7 @@ function disegna() {
   // pulsanti in più che servono solo nella lista completa: sezione e ingrediente principale
   const chip = (attivo, az, k, testo, col) => `<button class="chip ${attivo ? "si" : ""}" style="${attivo ? `color:${col || "var(--arancio-chiaro)"}; background:var(--card)` : ""}" data-azione="${az}" data-k="${k}">${testo}</button>`;
   document.getElementById("chips-lista").innerHTML = filtri.stato !== "lista" ? "" :
-    `<div class="chips" style="margin-top:6px">${[["", "Tutte le sezioni"], ["healthy", "Healthy"], ["festivita", "Festività"], ["altre", "Altre"]].map(([k, n]) => chip(filtri.sez === k, "sez", k, n)).join("")}</div>
+    `<div class="chips" style="margin-top:6px">${[["", "Tutte le sezioni"], ["healthy", "Healthy"], ["festivita", "Sfiziose"], ["altre", "Altre"]].map(([k, n]) => chip(filtri.sez === k, "sez", k, n)).join("")}</div>
      <div class="chips" style="margin-top:6px">${GRUPPI.map(g => chip(filtri.gruppi.includes(g.k), "f-gruppo-lista", g.k, icona(g.ico, 15) + g.n, g.c)).join("")}</div>`;
 }
 
