@@ -47,14 +47,12 @@
   .cerca { display: flex; gap: 8px; margin: 10px 0; }
   .cerca input { flex-grow: 1; height: 46px; border-radius: 14px; border: 1px solid var(--bordo); background: var(--card); padding: 0 14px; font-size: 15px; }
   /* le 4 schede principali: ognuna ha il suo colore (--c = colore pieno, --f = sfondo tenue) */
-  .schede { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 6px; margin: 16px 0 10px; }
+  .schede { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 16px 0 10px; }
   .schede button { position: relative; height: 40px; border-radius: 14px; border: 1px solid var(--c); background: var(--f); color: var(--c); font-size: 13px; font-weight: 600; white-space: nowrap; padding: 0 4px; cursor: pointer; }
   .schede button.attiva { background: var(--c); color: var(--sfondo); }
-  .schede .s-evidenza { --c: #FF5A5F; --f: #3A1618; border-width: 2px; }
   .schede .s-tutte { --c: var(--arancio); --f: var(--arancio-sfondo); }
   .schede .s-festivita { --c: #B79CFF; --f: #2A2240; }
   .schede .s-healthy { --c: #7BD88F; --f: #173226; }
-  .cappellino { position: absolute; top: -18px; left: -12px; width: 36px; height: 31px; transform: rotate(-20deg); pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
   .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
   .chips.a-capo { flex-wrap: wrap; overflow: visible; }
   .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--bordo); background: var(--card2); color: #C9CBD0; font-size: 13px; cursor: pointer; white-space: nowrap; }
@@ -63,6 +61,9 @@
   /* griglia ricette */
   .griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-top: 14px; }
   .ric { background: var(--card); border: 1px solid var(--bordo); border-radius: 20px; overflow: hidden; cursor: pointer; text-align: left; padding: 0; display: flex; flex-direction: column; }
+  .ric { position: relative; }
+  .ric.evid { border: 2px solid #FF5A5F; box-shadow: 0 0 0 3px rgba(255,90,95,.15); }
+  .bollino-evid { position: absolute; top: 8px; left: 8px; z-index: 1; display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 11px; background: #FF5A5F; color: #fff; font-size: 11px; font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
   .foto { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--card2); }
   .foto-vuota { width: 100%; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; }
   .ric .corpo { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; }
@@ -138,10 +139,7 @@ const TIPI = [
   { k: "snack",     n: "Snack",     ico: "snack" },
   { k: "dolce",     n: "Dolce",     ico: "dolce" },
 ];
-// cappellino di Babbo Natale sulla scheda "In evidenza"
-const CAPPELLINO = '<svg class="cappellino" viewBox="0 0 40 34" aria-hidden="true"><defs><linearGradient id="cr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF5A63"/><stop offset="1" stop-color="#B3121C"/></linearGradient><radialGradient id="cp" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DDE3EA"/></radialGradient></defs><path d="M5 25 C6 15 11 7 19 5 C26 3 32 6 34 11 C35 14 34 17 33 19 C31 15 28 13 25 14 C21 15 20 20 21 25 Z" fill="url(#cr)"/><path d="M10 18 C12 12 16 8.5 21 7.5" stroke="#FF9AA0" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".75"/><path d="M3 24 q2.2-2.6 4.4 0 q2.2-2.6 4.4 0 q2.2-2.6 4.4 0 q2.2-2.6 4.4 0 q2.2-2.6 4.4 0 v5.5 q-2.2 2.6-4.4 0 q-2.2 2.6-4.4 0 q-2.2 2.6-4.4 0 q-2.2 2.6-4.4 0 q-2.2 2.6-4.4 0 z" fill="url(#cp)"/><g fill="url(#cp)"><circle cx="33" cy="21" r="3.2"/><circle cx="36" cy="19.5" r="2.6"/><circle cx="34.5" cy="23.6" r="2.6"/><circle cx="31" cy="23.2" r="2.3"/><circle cx="34" cy="20.8" r="2.8"/></g></svg>';
 const STATI = [
-  { k: "evidenza", n: "In evidenza" },
   { k: "tutte", n: "Tutte" },
   { k: "festivita", n: "Sfiziose" },
   { k: "healthy", n: "Healthy" },
@@ -190,7 +188,7 @@ function bollo(nome, c, bg, dim) { return `<span class="bollo" style="width:${di
 // =====================================================================
 const DATI = /*__DATI__*/null;
 let ricette = [];
-const filtri = { sez: "", stato: "evidenza", tipo: "", stagioni: [], gruppi: [], tempo: "" };
+const filtri = { sez: "", stato: "tutte", tipo: "", stagioni: [], gruppi: [], tempo: "" };
 
 // =====================================================================
 // 3) AIUTI
@@ -264,15 +262,16 @@ function elencoAlfabetico(lista) {
 // =====================================================================
 // 4) ELENCO E FILTRI
 // =====================================================================
+// "evidenza" è un numero (1, 2, 3…): le ricette in evidenza vanno in cima alla scheda Tutte, con il bordo rosso
+const inEvidenza = r => Boolean(r.evidenza) && filtri.stato === "tutte";
+const FIOCCO = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3 10.3l3.4-.9-.9-3.4M21 13.7l-3.4.9.9 3.4M3 13.7l3.4.9-.9 3.4M21 10.3l-3.4-.9.9-3.4"/></svg>';
+
 function passaFiltri(r) {
   const testo = norma(document.getElementById("cerca").value);
   if (testo && !norma(r.nome).includes(testo) && !(r.ingredienti || []).some(i => norma(i).includes(testo))) return false;
   if (filtri.stato === "lista") {
     // nella lista completa la sezione si sceglie con i pulsanti "Healthy / Festività / Altre"
     if (filtri.sez === "altre" ? r.sezione : (filtri.sez && r.sezione !== filtri.sez)) return false;
-  } else if (filtri.stato === "evidenza") {
-    // "evidenza" è un numero (1, 2, 3…) = posizione nella scheda In evidenza
-    if (!r.evidenza) return false;
   } else if (filtri.stato !== "tutte" && r.sezione !== filtri.stato) return false;
   if (filtri.tipo && !(r.tipi || []).includes(filtri.tipo)) return false;
   // stagione: una ricetta senza stagioni va bene tutto l'anno
@@ -288,7 +287,7 @@ function passaFiltri(r) {
 
 function disegna() {
   document.getElementById("schede-stato").innerHTML = STATI.map(s =>
-    `<button data-azione="stato" data-k="${s.k}" class="s-${s.k} ${filtri.stato === s.k ? "attiva" : ""}">${s.k === "evidenza" ? CAPPELLINO : ""}${s.n}</button>`).join("");
+    `<button data-azione="stato" data-k="${s.k}" class="s-${s.k} ${filtri.stato === s.k ? "attiva" : ""}">${s.n}</button>`).join("");
   document.getElementById("chips-tipo").innerHTML = [{ k: "", n: "Tutti i tipi", ico: "" }, ...TIPI].map(t =>
     `<button class="chip ${filtri.tipo === t.k ? "si" : ""}" style="${filtri.tipo === t.k ? "color:var(--arancio-chiaro); background:var(--arancio-sfondo)" : ""}" data-azione="tipo" data-k="${t.k}">${t.ico ? icona(t.ico, 16) : ""}${t.n}</button>`).join("");
 
@@ -299,13 +298,16 @@ function disegna() {
     ? `<div class="riga" style="margin-top:8px"><span class="tenue">${[...filtri.stagioni.map(s => STAGIONI.find(x => x.k === s).n), ...filtri.gruppi.map(g => gruppo(g).n), filtri.tempo ? TEMPI.find(t => t.k === filtri.tempo).n : ""].filter(Boolean).join(" · ")}</span><button class="btn" style="height:32px" data-azione="azzera">Azzera</button></div>` : "";
 
   const lista = ricette.filter(passaFiltri).sort((a, b) =>
-    filtri.stato === "evidenza" ? a.evidenza - b.evidenza : a.nome.localeCompare(b.nome));
+    inEvidenza(a) && inEvidenza(b) ? a.evidenza - b.evidenza   // le ricette in evidenza nel loro ordine
+    : inEvidenza(a) !== inEvidenza(b) ? (inEvidenza(a) ? -1 : 1) // …e prima di tutte le altre
+    : a.nome.localeCompare(b.nome));                              // poi le altre in ordine alfabetico
   document.getElementById("conteggio").textContent = `${ricette.length} ricette`;
   let html = "";
   for (const r of lista) {
     const nonVeg = (r.nonVegani || []).length ? `<span class="tag" style="background:#3D1C1E; color:var(--rosso)">non vegana</span>` : "";
     const stato = etichettaSezione(r);
-    html += `<button class="ric" data-azione="apri" data-id="${sicuro(r.id)}">
+    html += `<button class="ric ${inEvidenza(r) ? "evid" : ""}" data-azione="apri" data-id="${sicuro(r.id)}">
+      ${inEvidenza(r) ? `<span class="bollino-evid">${FIOCCO}in evidenza</span>` : ""}
       ${r.img ? `<img class="foto" src="${urlFoto(r)}" alt="" loading="lazy">` : fotoVuota(r, 40)}
       <div class="corpo">
         <h3>${sicuro(r.nome)}</h3>
