@@ -47,3 +47,11 @@ Repository PUBBLICO: non scrivere mai qui dati dei fogli, nomi, importi o passwo
 - Stessa pagina del calendario in modo "staff": Calendario e Palestra identici, più "Atlete" (panoramica, grafici per esercizio,
   tabella mese per mese) ed "Esercizi" (confronto tra atlete). Legge i pesi dal vivo dallo script Google (sola lettura).
 - Senza password (scelta di Susanna): si rigenera sempre insieme al calendario con `node build/calendario.js …`.
+
+# Ricettario (pagina cifrata, aggiornamento SOLO su richiesta di Susanna) – `ricettario/`
+- Copia in sola lettura del Ricettario su Claude (artifact `8ebb089b-69b3-455c-8bc8-b676b02caa7a`, collezione `ricette`).
+- Ricette e foto sono anche di altri siti: MAI in chiaro nel repository. Prepara fuori dal repo una cartella con
+  `ricette.json` (i documenti della collezione, con il loro `id`, senza il campo `foto`) e `foto/<id>.jpg`
+  (foto rimpicciolite, ~440 px, qualità ~62, per tenere la pagina leggera).
+- `BFD_PW_RICETTARIO=… node build/ricettario.js <cartella>` (la password la conosce Susanna, non scriverla mai qui),
+  poi controlla con `git status` che cambi solo `ricettario/index.html`, commit e push su `main`.

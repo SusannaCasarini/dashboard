@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ricettario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sfondo: #0F1012; --card: #1B1D21; --card2: #16181B; --bordo: #2A2D33; --riga: #24262B;
+    --testo: #F2F2F0; --tenue: #9A9DA3; --spento: #6E727A;
+    --arancio: #FF8A3D; --arancio-chiaro: #FFB07A; --arancio-sfondo: #3A2416;
+    --rosso: #FF6B6B; --verde: #7BD88F;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sfondo); color: var(--testo); font-family: Inter, system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 22px 16px 60px; }
+  h1 { font-family: 'Space Grotesk', sans-serif; font-size: 28px; margin: 0; }
+  h2 { font-family: 'Space Grotesk', sans-serif; font-size: 18px; margin: 0; }
+  h3 { font-family: 'Space Grotesk', sans-serif; font-size: 15px; margin: 0; font-weight: 600; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  .tenue { color: var(--tenue); font-size: 12px; }
+  .riga { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .btn { height: 40px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--bordo); background: var(--card); font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .btn.pieno { background: var(--arancio); border-color: var(--arancio); color: var(--sfondo); font-weight: 600; }
+  .btn.pericolo { color: var(--rosso); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .ico { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  .bollo { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; flex-shrink: 0; }
+
+  /* barra di ricerca e filtri */
+  .cerca { display: flex; gap: 8px; margin: 16px 0 10px; }
+  .cerca input { flex-grow: 1; height: 46px; border-radius: 14px; border: 1px solid var(--bordo); background: var(--card); padding: 0 14px; font-size: 15px; }
+  .schede { display: flex; gap: 4px; padding: 4px; background: var(--card); border-radius: 16px; margin-bottom: 10px; overflow-x: auto; }
+  .schede button { flex: 1; height: 38px; border: none; border-radius: 12px; background: transparent; color: #C9CBD0; font-size: 13px; white-space: nowrap; padding: 0 10px; cursor: pointer; }
+  .schede button.attiva { background: var(--arancio); color: var(--sfondo); font-weight: 600; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+  .chips.a-capo { flex-wrap: wrap; overflow: visible; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--bordo); background: var(--card2); color: #C9CBD0; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .chip.si { border-color: currentColor; }
+
+  /* griglia ricette */
+  .griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-top: 14px; }
+  .ric { background: var(--card); border: 1px solid var(--bordo); border-radius: 20px; overflow: hidden; cursor: pointer; text-align: left; padding: 0; display: flex; flex-direction: column; }
+  .foto { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--card2); }
+  .foto-vuota { width: 100%; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; }
+  .ric .corpo { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .ric h3 { font-size: 14px; line-height: 1.25; }
+  .tag { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: 10px; font-size: 10px; font-weight: 600; white-space: nowrap; background: var(--riga); color: #C9CBD0; }
+  .tags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .pallini { display: flex; gap: 3px; }
+  .pallino { width: 8px; height: 8px; border-radius: 4px; }
+
+  /* foglio a comparsa */
+  #velo { position: fixed; inset: 0; background: rgba(0,0,0,.65); display: none; align-items: flex-end; justify-content: center; z-index: 10; }
+  #velo.aperto { display: flex; }
+  #foglio { width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; background: var(--card); border: 1px solid var(--bordo); border-radius: 24px 24px 0 0; padding: 0 0 28px; }
+  .dentro { padding: 16px; }
+  .foto-grande { width: 100%; max-height: 320px; object-fit: cover; display: block; border-radius: 24px 24px 0 0; }
+  .sezione { margin-top: 18px; }
+  .sezione h3 { margin-bottom: 8px; color: var(--arancio-chiaro); }
+  .lista { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; }
+  .proprieta { margin-top: 18px; padding: 14px; border-radius: 18px; background: #16241B; border: 1px solid #24432E; }
+  .proprieta h3 { color: var(--verde); }
+  .nutriente { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid #24432E; font-size: 13px; line-height: 1.4; }
+  .nutriente:first-of-type { border-top: none; }
+  .nutriente b { min-width: 92px; color: #BFEFC9; font-weight: 600; }
+  .campo { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; font-size: 12px; color: var(--tenue); }
+  .campo input, .campo select, .campo textarea { min-height: 44px; border-radius: 12px; border: 1px solid var(--bordo); background: var(--sfondo); padding: 10px 12px; font-size: 15px; color: var(--testo); }
+  .campo textarea { min-height: 90px; resize: vertical; line-height: 1.45; }
+  .due { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .azioni { display: flex; gap: 8px; margin-top: 20px; }
+  .azioni .btn { flex: 1; height: 46px; }
+  .claude { margin-top: 16px; padding: 12px; border-radius: 16px; background: var(--arancio-sfondo); border: 1px solid var(--arancio); }
+  #stato { font-size: 12px; color: var(--tenue); min-height: 16px; margin-top: 6px; }
+  #stato.errore { color: var(--rosso); }
+</style>
+</head>
+<body>
+<main>
+  <div class="riga">
+    <div><h1>Ricettario</h1><div class="tenue" id="conteggio"></div><div class="tenue" id="aggiornato" style="font-size:12px"></div></div>
+  </div>
+  <div id="stato"></div>
+
+  <div class="cerca">
+    <label for="cerca" style="position:absolute; left:-9999px">Cerca</label>
+    <input id="cerca" placeholder="Cerca per nome o ingrediente (es. zucca)" autocomplete="off">
+    <button class="btn" data-azione="filtri" id="btn-filtri" style="height:46px">Filtri</button>
+  </div>
+  <div class="schede" id="schede-stato"></div>
+  <div class="chips" id="chips-tipo"></div>
+  <div id="filtri-attivi"></div>
+  <div class="griglia" id="griglia"></div>
+</main>
+
+<div id="velo" data-azione="chiudi-velo"><div id="foglio" role="dialog" aria-modal="true"></div></div>
+
+<script>
+// =====================================================================
+// 1) ELENCHI FISSI
+// =====================================================================
+const TIPI = [
+  { k: "colazione", n: "Colazione", ico: "colazione" },
+  { k: "primo",     n: "Primo",     ico: "primo" },
+  { k: "completo",  n: "Pasto completo", ico: "completo" },
+  { k: "contorno",  n: "Contorno",  ico: "verdure" },
+  { k: "snack",     n: "Snack",     ico: "snack" },
+  { k: "dolce",     n: "Dolce",     ico: "dolce" },
+];
+const STATI = [
+  { k: "tutte", n: "Tutte" },
+  { k: "abituale", n: "Le mie" },
+  { k: "provare", n: "Da provare" },
+  { k: "speciale", n: "Occasioni speciali" },
+];
+const STAGIONI = [
+  { k: "autunno", n: "Autunno", c: "#FF9E57" }, { k: "inverno", n: "Inverno", c: "#8FCBFF" },
+  { k: "primavera", n: "Primavera", c: "#7BD88F" }, { k: "estate", n: "Estate", c: "#F5C04A" },
+];
+// gruppi del piano, con il colore della dashboard
+const GRUPPI = [
+  { k: "cereali", n: "Cereali", c: "#F5C04A", bg: "#3A3017", ico: "cereali" },
+  { k: "legumi", n: "Legumi", c: "#FF6B6B", bg: "#3D1C1E", ico: "legumi" },
+  { k: "tofu", n: "Tofu·tempeh·soia", c: "#FF9E57", bg: "#3A2416", ico: "tofu" },
+  { k: "seitan", n: "Seitan", c: "#D2A97C", bg: "#33281C", ico: "tofu" },
+  { k: "verdure", n: "Verdure", c: "#7BD88F", bg: "#1C3523", ico: "verdure" },
+  { k: "frutta", n: "Frutta", c: "#FF8CC6", bg: "#3A1C2E", ico: "frutta" },
+  { k: "fruttasecca", n: "Frutta secca e semi", c: "#D2A97C", bg: "#33281C", ico: "fruttasecca" },
+];
+const TEMPI = [
+  { k: "15", n: "≤ 15 min", da: 0, a: 15 }, { k: "30", n: "15–30 min", da: 16, a: 30 },
+  { k: "60", n: "30–60 min", da: 31, a: 60 }, { k: "lungo", n: "> 1 ora", da: 61, a: 9999 },
+];
+
+const ICONE = {
+  colazione: '<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M9 3c-1 1 1 2 0 4M12 3c-1 1 1 2 0 4"/>',
+  primo: '<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M8 11c0-3 1-6 4-7M12 11c0-2 1-5 4-6"/>',
+  completo: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v8.5l6 6M12 12l-6 6"/>',
+  snack: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 6V4M12 5c2-2 4-2 6-1-1 2-4 2-6 1z"/>',
+  dolce: '<path d="M4 20h16v-7H4z"/><path d="M4 16c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0"/><path d="M12 13V9M12 6.5c-.8-1 .8-2 0-3"/>',
+  cereali: '<path d="M12 21V8"/><path d="M12 8c-3-1-4-3-4-5 3 0 4 2 4 5zM12 8c3-1 4-3 4-5-3 0-4 2-4 5z"/><path d="M12 13c-3-1-4-3-4-5 3 0 4 2 4 5zM12 13c3-1 4-3 4-5-3 0-4 2-4 5z"/>',
+  legumi: '<path d="M8 5c3-2 7 0 7 3s-3 3-3 6 2 5-1 6-7-1-7-6 1-7 4-9z"/><path d="M10 9c1 1 1 2 0 3"/>',
+  tofu: '<rect x="5" y="7" width="14" height="10" rx="2"/><path d="M5 11h14M9 7v10M15 7v10"/>',
+  verdure: '<path d="M5 19C5 10 10 5 19 5c0 9-5 14-14 14z"/><path d="M5 19l9-9"/>',
+  frutta: '<path d="M12 7c-2-2-7-1-7 5 0 5 3 9 5 9 1 0 1.5-.5 2-.5s1 .5 2 .5c2 0 5-4 5-9 0-6-5-7-7-5z"/><path d="M12 7c0-2 1-4 3-4"/>',
+  fruttasecca: '<path d="M6 10h12c0 6-3 10-6 10s-6-4-6-10z"/><path d="M5 10c0-3 3-5 7-5s7 2 7 5z"/><path d="M12 5V3"/>',
+  orologio: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  video: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',
+  foto: '<rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/>',
+};
+function icona(nome, dim) { return `<svg class="ico" width="${dim}" height="${dim}" viewBox="0 0 24 24" aria-hidden="true">${ICONE[nome] || ""}</svg>`; }
+function bollo(nome, c, bg, dim) { return `<span class="bollo" style="width:${dim}px; height:${dim}px; background:${bg}; color:${c}">${icona(nome, Math.round(dim * .55))}</span>`; }
+
+// =====================================================================
+// 2) STATO DELLA PAGINA
+// =====================================================================
+const DATI = /*__DATI__*/null;
+let ricette = [];
+const filtri = { stato: "tutte", tipo: "", stagioni: [], gruppi: [], tempo: "" };
+
+// =====================================================================
+// 3) AIUTI
+// =====================================================================
+function sicuro(t) { return String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+function norma(t) { return String(t || "").toLowerCase().trim(); }
+function scriviStato(t, err) { const el = document.getElementById("stato"); el.textContent = t; el.classList.toggle("errore", Boolean(err)); }
+function apriFoglio(html) { document.getElementById("foglio").innerHTML = html; document.getElementById("velo").classList.add("aperto"); document.getElementById("foglio").scrollTop = 0; }
+function chiudiFoglio() { document.getElementById("velo").classList.remove("aperto"); }
+function valore(id) { const el = document.getElementById(id); return el ? el.value.trim() : ""; }
+// aggiunge o toglie un valore da una lista
+function inverti(lista, v) { const i = lista.indexOf(v); if (i >= 0) lista.splice(i, 1); else lista.push(v); }
+function gruppo(k) { return GRUPPI.find(g => g.k === k); }
+function urlFoto(r) { return r.img || ""; }
+// Testo del pulsante del link in base al sito (Instagram, YouTube, TikTok...)
+function etichettaLink(url) {
+  const u = norma(url);
+  if (u.includes("instagram.com")) return "Guarda su Instagram";
+  if (u.includes("youtube.com") || u.includes("youtu.be")) return "Guarda su YouTube";
+  if (u.includes("tiktok.com")) return "Guarda su TikTok";
+  return "Apri la ricetta originale";
+}
+function eVideo(url) { return /instagram\.com|youtube\.com|youtu\.be|tiktok\.com/.test(norma(url)); }
+function testoTempo(min) { if (!min) return ""; return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? " " + (min % 60) : ""}`; }
+
+// Il riquadro senza foto: colore e icona del gruppo principale
+function fotoVuota(r, dim) {
+  const g = gruppo((r.gruppi || []).find(k => k !== "cereali") || (r.gruppi || [])[0]) || { c: "#FFB07A", bg: "#3A2416" };
+  const tipo = TIPI.find(t => t.k === (r.tipi || [])[0]) || TIPI[2];
+  return `<div class="foto-vuota" style="background:${g.bg}; color:${g.c}">${icona(tipo.ico, dim)}</div>`;
+}
+
+// =====================================================================
+// 4) ELENCO E FILTRI
+// =====================================================================
+function passaFiltri(r) {
+  const testo = norma(document.getElementById("cerca").value);
+  if (testo && !norma(r.nome).includes(testo) && !(r.ingredienti || []).some(i => norma(i).includes(testo))) return false;
+  if (filtri.stato !== "tutte" && (r.stato || "abituale") !== filtri.stato) return false;
+  if (filtri.tipo && !(r.tipi || []).includes(filtri.tipo)) return false;
+  // stagione: una ricetta senza stagioni va bene tutto l'anno
+  if (filtri.stagioni.length && (r.stagioni || []).length && !filtri.stagioni.some(s => r.stagioni.includes(s))) return false;
+  // gruppi: devono esserci tutti quelli scelti
+  if (filtri.gruppi.length && !filtri.gruppi.every(g => (r.gruppi || []).includes(g))) return false;
+  if (filtri.tempo) {
+    const t = TEMPI.find(x => x.k === filtri.tempo);
+    if (!r.tempo || r.tempo < t.da || r.tempo > t.a) return false;
+  }
+  return true;
+}
+
+function disegna() {
+  document.getElementById("schede-stato").innerHTML = STATI.map(s =>
+    `<button data-azione="stato" data-k="${s.k}" class="${filtri.stato === s.k ? "attiva" : ""}">${s.n}</button>`).join("");
+  document.getElementById("chips-tipo").innerHTML = [{ k: "", n: "Tutti i tipi", ico: "" }, ...TIPI].map(t =>
+    `<button class="chip ${filtri.tipo === t.k ? "si" : ""}" style="${filtri.tipo === t.k ? "color:var(--arancio-chiaro); background:var(--arancio-sfondo)" : ""}" data-azione="tipo" data-k="${t.k}">${t.ico ? icona(t.ico, 16) : ""}${t.n}</button>`).join("");
+
+  const attivi = filtri.stagioni.length + filtri.gruppi.length + (filtri.tempo ? 1 : 0);
+  document.getElementById("btn-filtri").textContent = attivi ? `Filtri · ${attivi}` : "Filtri";
+  document.getElementById("btn-filtri").style.borderColor = attivi ? "var(--arancio)" : "";
+  document.getElementById("filtri-attivi").innerHTML = attivi
+    ? `<div class="riga" style="margin-top:8px"><span class="tenue">${[...filtri.stagioni.map(s => STAGIONI.find(x => x.k === s).n), ...filtri.gruppi.map(g => gruppo(g).n), filtri.tempo ? TEMPI.find(t => t.k === filtri.tempo).n : ""].filter(Boolean).join(" · ")}</span><button class="btn" style="height:32px" data-azione="azzera">Azzera</button></div>` : "";
+
+  const lista = ricette.filter(passaFiltri).sort((a, b) => a.nome.localeCompare(b.nome));
+  document.getElementById("conteggio").textContent = `${ricette.length} ricette${lista.length !== ricette.length ? ` · ${lista.length} mostrate` : ""}`;
+  let html = "";
+  for (const r of lista) {
+    const stato = r.stato === "provare" ? `<span class="tag" style="background:var(--arancio-sfondo); color:var(--arancio-chiaro)">da provare</span>`
+      : r.stato === "speciale" ? `<span class="tag" style="background:#2A2240; color:#B79CFF">occasione speciale</span>` : "";
+    html += `<button class="ric" data-azione="apri" data-id="${sicuro(r.id)}">
+      ${r.img ? `<img class="foto" src="${urlFoto(r)}" alt="" loading="lazy">` : fotoVuota(r, 40)}
+      <div class="corpo">
+        <h3>${sicuro(r.nome)}</h3>
+        <div class="riga">
+          <span class="tenue" style="display:inline-flex; align-items:center; gap:4px">${r.tempo ? icona("orologio", 13) + testoTempo(r.tempo) : ""}${r.link ? `<span style="color:var(--arancio-chiaro); margin-left:4px">${icona(eVideo(r.link) ? "video" : "link", 13)}</span>` : ""}</span>
+          <span class="pallini">${(r.gruppi || []).map(k => `<span class="pallino" title="${sicuro(gruppo(k)?.n)}" style="background:${gruppo(k)?.c}"></span>`).join("")}</span>
+        </div>
+        ${stato ? `<div class="tags">${stato}</div>` : ""}
+      </div></button>`;
+  }
+  if (!lista.length) html = `<p class="tenue" style="grid-column:1/-1; text-align:center; padding:30px 0">Nessuna ricetta con questi filtri.</p>`;
+  document.getElementById("griglia").innerHTML = html;
+}
+
+function apriFiltri() {
+  const chip = (attivo, azione, k, testo, colore) =>
+    `<button class="chip ${attivo ? "si" : ""}" style="${attivo ? `color:${colore}; background:var(--card2)` : ""}" data-azione="${azione}" data-k="${k}">${testo}</button>`;
+  apriFoglio(`<div class="dentro">
+    <div class="riga"><h2>Filtri</h2><button class="btn" data-azione="chiudi">Fatto</button></div>
+    <div class="sezione"><h3>Stagione</h3><div class="chips a-capo">${STAGIONI.map(s => chip(filtri.stagioni.includes(s.k), "f-stagione", s.k, s.n, s.c)).join("")}</div></div>
+    <div class="sezione"><h3>Gruppi del piano</h3><div class="chips a-capo">${GRUPPI.map(g => chip(filtri.gruppi.includes(g.k), "f-gruppo", g.k, icona(g.ico, 15) + g.n, g.c)).join("")}</div>
+      <p class="tenue" style="margin:6px 0 0">Mostra le ricette che li contengono tutti.</p></div>
+    <div class="sezione"><h3>Tempo</h3><div class="chips a-capo">${TEMPI.map(t => chip(filtri.tempo === t.k, "f-tempo", t.k, t.n, "var(--arancio-chiaro)")).join("")}</div></div>
+    <div class="azioni"><button class="btn" data-azione="azzera">Azzera filtri</button></div>
+  </div>`);
+}
+
+// =====================================================================
+// 5) SCHEDA DELLA RICETTA
+// =====================================================================
+function apriRicetta(id) {
+  const r = ricette.find(x => x.id === id);
+  if (!r) return;
+  const p = r.proprieta || {};
+  const stagioni = (r.stagioni || []).length ? r.stagioni.map(s => STAGIONI.find(x => x.k === s)).filter(Boolean) : [];
+  apriFoglio(`
+    ${r.img ? `<img class="foto-grande" src="${urlFoto(r)}" alt="">` : `<div style="border-radius:24px 24px 0 0; overflow:hidden; max-height:180px">${fotoVuota(r, 56)}</div>`}
+    <div class="dentro">
+      <div class="riga" style="align-items:flex-start"><h2 style="font-size:22px">${sicuro(r.nome)}</h2><button class="btn" data-azione="chiudi">Chiudi</button></div>
+      <div class="tags" style="margin-top:10px">
+        ${(r.tipi || []).map(k => { const t = TIPI.find(x => x.k === k); return t ? `<span class="tag" style="background:var(--arancio-sfondo); color:var(--arancio-chiaro)">${icona(t.ico, 12)}${t.n}</span>` : ""; }).join("")}
+        ${r.tempo ? `<span class="tag">${icona("orologio", 12)}${testoTempo(r.tempo)}</span>` : ""}
+        ${r.porzioni ? `<span class="tag">${Number(r.porzioni)} porzioni</span>` : ""}
+        ${stagioni.length ? stagioni.map(s => `<span class="tag" style="color:${s.c}">${s.n}</span>`).join("") : `<span class="tag">tutto l'anno</span>`}
+        ${r.stato === "provare" ? `<span class="tag" style="background:var(--arancio-sfondo); color:var(--arancio-chiaro)">da provare</span>` : ""}
+        ${r.stato === "speciale" ? `<span class="tag" style="background:#2A2240; color:#B79CFF">occasione speciale</span>` : ""}
+      </div>
+      ${(r.gruppi || []).length ? `<div class="chips a-capo" style="margin-top:12px">${r.gruppi.map(k => { const g = gruppo(k); return g ? `<span class="chip" style="color:${g.c}; background:${g.bg}; border-color:${g.bg}; cursor:default">${icona(g.ico, 15)}${g.n}</span>` : ""; }).join("")}</div>` : ""}
+
+      <div class="sezione"><h3>Ingredienti</h3>${(r.ingredienti || []).length ? `<ul class="lista">${r.ingredienti.map(i => `<li>${sicuro(i)}</li>`).join("")}</ul>` : `<p class="tenue">Non presenti.</p>`}</div>
+      <div class="sezione"><h3>Procedimento</h3>${r.procedimento ? `<p style="margin:0; font-size:14px; line-height:1.6; white-space:pre-line">${sicuro(r.procedimento)}</p>` : `<p class="tenue">Non presente.</p>`}</div>
+      ${r.note ? `<div class="sezione"><h3>Note</h3><p style="margin:0; font-size:14px; line-height:1.5; white-space:pre-line">${sicuro(r.note)}</p></div>` : ""}
+      ${r.link && /^https:\/\//.test(r.link) ? `<a href="${sicuro(r.link)}" target="_blank" rel="noopener" class="btn" style="display:flex; align-items:center; justify-content:center; gap:8px; margin-top:16px; height:46px; text-decoration:none; color:var(--arancio-chiaro); border-color:var(--arancio); background:var(--arancio-sfondo)">${icona(eVideo(r.link) ? "video" : "link", 18)}${etichettaLink(r.link)}</a>` : ""}
+
+      ${p.sintesi || (p.nutrienti || []).length ? `<div class="proprieta">
+        <h3>Proprietà</h3>
+        ${p.sintesi ? `<p style="margin:6px 0 8px; font-size:14px; line-height:1.5">${sicuro(p.sintesi)}</p>` : ""}
+        ${(p.nutrienti || []).map(n => `<div class="nutriente"><b>${sicuro(n.n)}</b><span>${sicuro(n.perche)}</span></div>`).join("")}
+        ${p.abbinamento ? `<p style="margin:10px 0 0; font-size:13px; color:#BFEFC9"><b>Abbinamento:</b> ${sicuro(p.abbinamento)}</p>` : ""}
+        <p class="tenue" style="margin:10px 0 0">Indicazioni generali sugli ingredienti, non un calcolo preciso. Per dubbi vale la nutrizionista.</p>
+      </div>` : ""}
+
+    </div>`);
+}
+
+// =====================================================================
+// 7) AZIONI (tutti i tocchi passano da qui)
+// =====================================================================
+const AZIONI = {
+  "chiudi": () => chiudiFoglio(),
+  "chiudi-velo": (d, ev) => { if (ev.target.id === "velo") chiudiFoglio(); },
+  "stato": d => { filtri.stato = d.k; disegna(); },
+  "tipo": d => { filtri.tipo = d.k; disegna(); },
+  "filtri": () => apriFiltri(),
+  "f-stagione": d => { inverti(filtri.stagioni, d.k); disegna(); apriFiltri(); },
+  "f-gruppo": d => { inverti(filtri.gruppi, d.k); disegna(); apriFiltri(); },
+  "f-tempo": d => { filtri.tempo = filtri.tempo === d.k ? "" : d.k; disegna(); apriFiltri(); },
+  "azzera": () => { filtri.stagioni = []; filtri.gruppi = []; filtri.tempo = ""; disegna(); chiudiFoglio(); },
+  "apri": d => apriRicetta(d.id),
+};
+document.addEventListener("click", ev => {
+  if (ev.target.closest("a[href^='http']")) return;
+  const el = ev.target.closest("[data-azione]");
+  if (!el || !AZIONI[el.dataset.azione]) return;
+  ev.stopPropagation();
+  AZIONI[el.dataset.azione](el.dataset, ev);
+});
+document.getElementById("cerca").addEventListener("input", disegna);
+
+// =====================================================================
+// 8) AVVIO
+// =====================================================================
+function avvia() {
+  // le ricette sono già dentro la pagina (DATI), scritte dallo script build/ricettario.js
+  ricette = (DATI && DATI.ricette) || [];
+  document.getElementById("aggiornato").textContent = DATI ? "Aggiornato il " + DATI.aggiornato : "";
+  disegna();
+}
+avvia();
+</script>
+</body>
+</html>

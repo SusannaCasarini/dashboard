@@ -12,3 +12,9 @@ In questo repository non ci sono dati in chiaro: i modelli sono in `modelli/`, l
 
 - `calendario/` – impegni del weekend gennaio–settembre 2027: Nazionale in azzurro, Shout in rosso, eventi e tornei in giallo.
 - Modello in `modelli/calendario.html`, generazione con `node build/calendario.js <file-json>`. Si aggiorna solo su richiesta.
+
+## Ricettario (protetto da password)
+
+- `ricettario/` – ricettario personale di Susanna in sola lettura, **cifrato** con StatiCrypt come Direttivo e Coach.
+- Modello in `modelli/ricettario.html`, generazione con `BFD_PW_RICETTARIO=… node build/ricettario.js <cartella-dati>`.
+  Ricette e foto stanno solo dentro la pagina cifrata, mai in chiaro nel repository. Si aggiorna solo su richiesta.
