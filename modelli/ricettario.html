@@ -63,10 +63,9 @@
   .ric { background: var(--card); border: 1px solid var(--bordo); border-radius: 20px; overflow: hidden; cursor: pointer; text-align: left; padding: 0; display: flex; flex-direction: column; }
   .ric { position: relative; }
   /* riquadro unico "In evidenza" in cima alla scheda Tutte */
-  .gruppo-evid { position: relative; grid-column: 1 / -1; border: 2px solid #FF5A5F; border-radius: 24px; padding: 10px 6px 6px; background: rgba(255,90,95,.06); margin-bottom: 6px; }
-  .titolo-evid { display: flex; align-items: center; gap: 6px; color: #FF7A7F; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px; margin: 0 4px 10px; }
-  .titolo-evid { padding-left: 30px; }
-  .gruppo-evid .cappellino { position: absolute; top: -24px; left: -14px; width: 50px; height: 43px; transform: rotate(-22deg); pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+  .gruppo-evid { position: relative; grid-column: 1 / -1; border: 2px solid #4CC26B; border-radius: 24px; padding: 10px 6px 6px; background: rgba(76,194,107,.07); margin-bottom: 6px; }
+  .titolo-evid { display: flex; align-items: center; gap: 6px; color: #7BD88F; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px; margin: 0 4px 10px; }
+  .titolo-evid .albero { font-size: 18px; line-height: 1; }
   .griglia-evid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
   .ric .tenue { white-space: nowrap; }
   .ric .riga { flex-wrap: wrap; row-gap: 4px; }
@@ -270,8 +269,6 @@ function elencoAlfabetico(lista) {
 // =====================================================================
 // "evidenza" è un numero (1, 2, 3…): le ricette in evidenza vanno in cima alla scheda Tutte, con il bordo rosso
 const inEvidenza = r => Boolean(r.evidenza) && filtri.stato === "tutte";
-// cappellino di Babbo Natale sull'angolo del riquadro In evidenza
-const CAPPELLINO = '<svg class="cappellino" viewBox="0 0 40 34" aria-hidden="true"><defs><linearGradient id="cr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF5A63"/><stop offset="1" stop-color="#B3121C"/></linearGradient><radialGradient id="cp" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DDE3EA"/></radialGradient></defs><path d="M5 25 C6 15 11 7 19 5 C26 3 32 6 34 11 C35 14 34 17 33 19 C31 15 28 13 25 14 C21 15 20 20 21 25 Z" fill="url(#cr)"/><path d="M10 18 C12 12 16 8.5 21 7.5" stroke="#FF9AA0" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".75"/><path d="M3 24 q2.2-2.6 4.4 0 q2.2-2.6 4.4 0 q2.2-2.6 4.4 0 q2.2-2.6 4.4 0 q2.2-2.6 4.4 0 v5.5 q-2.2 2.6-4.4 0 q-2.2 2.6-4.4 0 q-2.2 2.6-4.4 0 q-2.2 2.6-4.4 0 q-2.2 2.6-4.4 0 z" fill="url(#cp)"/><g fill="url(#cp)"><circle cx="33" cy="21" r="3.2"/><circle cx="36" cy="19.5" r="2.6"/><circle cx="34.5" cy="23.6" r="2.6"/><circle cx="31" cy="23.2" r="2.3"/><circle cx="34" cy="20.8" r="2.8"/></g></svg>';
 const FIOCCO = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3 10.3l3.4-.9-.9-3.4M21 13.7l-3.4.9.9 3.4M3 13.7l3.4.9-.9 3.4M21 10.3l-3.4-.9.9-3.4"/></svg>';
 
 function passaFiltri(r) {
@@ -327,7 +324,7 @@ function disegna() {
     // le ricette in evidenza vanno tutte dentro un unico riquadro rosso, le altre direttamente nella griglia
     if (inEvidenza(r)) evid += scheda; else html += scheda;
   }
-  if (evid) html = `<section class="gruppo-evid">${CAPPELLINO}<div class="titolo-evid">In evidenza</div><div class="griglia-evid">${evid}</div></section>` + html;
+  if (evid) html = `<section class="gruppo-evid"><div class="titolo-evid"><span class="albero">🎄</span>In evidenza</div><div class="griglia-evid">${evid}</div></section>` + html;
   if (filtri.stato === "lista") html = elencoAlfabetico(lista);
   if (!lista.length) html = `<p class="tenue" style="grid-column:1/-1; text-align:center; padding:30px 0">Nessuna ricetta con questi filtri.</p>`;
   document.getElementById("griglia").innerHTML = html;
