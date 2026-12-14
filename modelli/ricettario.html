@@ -46,9 +46,15 @@
   /* barra di ricerca e filtri */
   .cerca { display: flex; gap: 8px; margin: 10px 0; }
   .cerca input { flex-grow: 1; height: 46px; border-radius: 14px; border: 1px solid var(--bordo); background: var(--card); padding: 0 14px; font-size: 15px; }
-  .schede { display: flex; gap: 2px; padding: 4px; background: var(--card); border-radius: 16px; margin-bottom: 10px; overflow-x: auto; }
-  .schede button { flex: 1 1 auto; height: 38px; border: none; border-radius: 12px; background: transparent; color: #C9CBD0; font-size: 12px; white-space: nowrap; padding: 0 7px; cursor: pointer; }
-  .schede button.attiva { background: var(--arancio); color: var(--sfondo); font-weight: 600; }
+  /* le 4 schede principali: ognuna ha il suo colore (--c = colore pieno, --f = sfondo tenue) */
+  .schede { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 6px; margin: 16px 0 10px; }
+  .schede button { position: relative; height: 40px; border-radius: 14px; border: 1px solid var(--c); background: var(--f); color: var(--c); font-size: 13px; font-weight: 600; white-space: nowrap; padding: 0 4px; cursor: pointer; }
+  .schede button.attiva { background: var(--c); color: var(--sfondo); }
+  .schede .s-evidenza { --c: #FF5A5F; --f: #3A1618; border-width: 2px; }
+  .schede .s-tutte { --c: var(--arancio); --f: var(--arancio-sfondo); }
+  .schede .s-festivita { --c: #B79CFF; --f: #2A2240; }
+  .schede .s-healthy { --c: #7BD88F; --f: #173226; }
+  .cappellino { position: absolute; top: -17px; left: -13px; width: 30px; height: 26px; transform: rotate(-22deg); pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
   .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
   .chips.a-capo { flex-wrap: wrap; overflow: visible; }
   .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--bordo); background: var(--card2); color: #C9CBD0; font-size: 13px; cursor: pointer; white-space: nowrap; }
@@ -90,7 +96,7 @@
   #stato { font-size: 12px; color: var(--tenue); margin-top: 6px; }
   #stato:empty { display: none; }
   #stato.errore { color: var(--rosso); }
-  @media (max-width: 380px) { .schede button { font-size: 11px; padding: 0 4px; } }
+  @media (max-width: 380px) { .schede button { font-size: 12px; } }
 </style>
 </head>
 <body>
@@ -132,12 +138,13 @@ const TIPI = [
   { k: "snack",     n: "Snack",     ico: "snack" },
   { k: "dolce",     n: "Dolce",     ico: "dolce" },
 ];
+// cappellino di Babbo Natale sulla scheda "In evidenza"
+const CAPPELLINO = '<svg class="cappellino" viewBox="0 0 30 26" aria-hidden="true"><path d="M3 20 C6 9 13 3 21 4 C25 5 27 9 26 13 C23 10 19 10 17 13 C15 16 15 18 15 20 Z" fill="#E5323B"/><path d="M8 13 C10 9 14 6 18 6" stroke="#FF7A80" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/><rect x="1" y="18" width="17" height="6" rx="3" fill="#F7F4EF"/><circle cx="26" cy="14" r="3.4" fill="#F7F4EF"/></svg>';
 const STATI = [
   { k: "evidenza", n: "In evidenza" },
   { k: "tutte", n: "Tutte" },
   { k: "festivita", n: "Festività" },
   { k: "healthy", n: "Healthy" },
-  { k: "lista", n: "Lista completa" },
 ];
 const STAGIONI = [
   { k: "autunno", n: "Autunno", c: "#FF9E57" }, { k: "inverno", n: "Inverno", c: "#8FCBFF" },
@@ -281,7 +288,7 @@ function passaFiltri(r) {
 
 function disegna() {
   document.getElementById("schede-stato").innerHTML = STATI.map(s =>
-    `<button data-azione="stato" data-k="${s.k}" class="${filtri.stato === s.k ? "attiva" : ""}">${s.n}</button>`).join("");
+    `<button data-azione="stato" data-k="${s.k}" class="s-${s.k} ${filtri.stato === s.k ? "attiva" : ""}">${s.k === "evidenza" ? CAPPELLINO : ""}${s.n}</button>`).join("");
   document.getElementById("chips-tipo").innerHTML = [{ k: "", n: "Tutti i tipi", ico: "" }, ...TIPI].map(t =>
     `<button class="chip ${filtri.tipo === t.k ? "si" : ""}" style="${filtri.tipo === t.k ? "color:var(--arancio-chiaro); background:var(--arancio-sfondo)" : ""}" data-azione="tipo" data-k="${t.k}">${t.ico ? icona(t.ico, 16) : ""}${t.n}</button>`).join("");
 
