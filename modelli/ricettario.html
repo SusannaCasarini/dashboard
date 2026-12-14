@@ -40,14 +40,7 @@
   .nome { display: flex; align-items: center; gap: 10px; font-family: Fraunces, Georgia, serif; font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -.5px; margin: 0; }
   .susina { width: 40px; height: 40px; flex-shrink: 0; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
   .sottotitolo { font-family: Fraunces, Georgia, serif; font-style: italic; font-size: 16px; color: #E9D9F0; margin-top: 6px; }
-  .copertina .tenue { color: #C9C3CF; margin-top: 4px; }
-  .scorciatoie { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-  .scorciatoia { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px; border-radius: 18px; border: 1px solid var(--bordo); background: var(--card); cursor: pointer; text-align: left; }
-  .scorciatoia b { font-family: 'Space Grotesk', sans-serif; font-size: 15px; }
-  .scorciatoia span { font-size: 12px; color: var(--tenue); }
-  .scorciatoia.festa { background: #2A2240; border-color: #3E3260; } .scorciatoia.festa b { color: #CDB8FF; }
-  .scorciatoia.sana { background: #173226; border-color: #24432E; } .scorciatoia.sana b { color: #7BD88F; }
-  .scorciatoia.az { background: var(--arancio-sfondo); border-color: #5A3A22; } .scorciatoia.az b { color: var(--arancio-chiaro); }
+  .copertina .tenue { color: #C9C3CF; margin-top: 8px; }
   @media (max-width: 420px) { .nome { font-size: 34px; } .susina { width: 34px; height: 34px; } }
 
   /* barra di ricerca e filtri */
@@ -105,11 +98,10 @@
     <div class="velatura"></div>
     <div class="titolo">
       <h1 class="nome"><svg class="susina" viewBox="0 0 64 64" aria-hidden="true"><path d="M33 14c2-6 6-9 11-10" stroke="#6B4A2B" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M35 12c6-8 17-8 21-3-6 6-15 7-21 3z" fill="#6FBF5A"/><path d="M32 16c-15-4-26 6-26 21 0 14 11 23 26 23s26-9 26-23c0-15-11-25-26-21z" fill="#7A3B8F"/><path d="M32 17c-3 6-3 30 0 42" stroke="#5E2A70" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="19" cy="30" rx="5" ry="8" fill="#B07CC4" opacity=".55" transform="rotate(25 19 30)"/></svg>Plum Bites</h1>
-      <div class="sottotitolo">le ricette vegane di Susi</div>
       <div class="tenue"><span id="conteggio"></span> · <span id="aggiornato"></span></div>
     </div>
   </header>
-  <div class="scorciatoie" id="scorciatoie"></div>
+
   <div id="stato"></div>
 
   <div class="cerca">
@@ -379,8 +371,6 @@ const AZIONI = {
   "chiudi": () => chiudiFoglio(),
   "chiudi-velo": (d, ev) => { if (ev.target.id === "velo") chiudiFoglio(); },
   "stato": d => { filtri.stato = d.k; disegna(); },
-  // scorciatoia: cambia scheda e scorre fino alle schede
-  "vai": d => { filtri.stato = d.k; disegna(); document.getElementById("schede-stato").scrollIntoView({ behavior: "smooth", block: "start" }); },
   "tipo": d => { filtri.tipo = d.k; disegna(); },
   "sez": d => { filtri.sez = d.k; disegna(); },
   "f-gruppo-lista": d => { inverti(filtri.gruppi, d.k); disegna(); },
@@ -411,12 +401,6 @@ function avvia() {
   const img = document.getElementById("illustrazione");
   if (DATI && DATI.copertina) { img.src = DATI.copertina; img.hidden = false; }
   else document.getElementById("copertina").classList.add("senza-img");
-  // tre scorciatoie grandi sotto la copertina (contano le ricette di ogni sezione)
-  const quante = k => ricette.filter(r => r.sezione === k).length;
-  document.getElementById("scorciatoie").innerHTML =
-    `<button class="scorciatoia festa" data-azione="vai" data-k="festivita"><b>Festività</b><span>${quante("festivita")} ricette</span></button>` +
-    `<button class="scorciatoia sana" data-azione="vai" data-k="healthy"><b>Healthy</b><span>${quante("healthy")} ricette</span></button>` +
-    `<button class="scorciatoia az" data-azione="vai" data-k="lista"><b>Lista A–Z</b><span>tutte in ordine</span></button>`;
   disegna();
 }
 avvia();
