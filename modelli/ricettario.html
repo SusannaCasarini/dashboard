@@ -62,8 +62,13 @@
   .griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-top: 14px; }
   .ric { background: var(--card); border: 1px solid var(--bordo); border-radius: 20px; overflow: hidden; cursor: pointer; text-align: left; padding: 0; display: flex; flex-direction: column; }
   .ric { position: relative; }
-  .ric.evid { border: 2px solid #FF5A5F; box-shadow: 0 0 0 3px rgba(255,90,95,.15); }
-  .bollino-evid { position: absolute; top: 8px; left: 8px; z-index: 1; display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 11px; background: #FF5A5F; color: #fff; font-size: 11px; font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+  /* riquadro unico "In evidenza" in cima alla scheda Tutte */
+  .gruppo-evid { grid-column: 1 / -1; border: 2px solid #FF5A5F; border-radius: 24px; padding: 10px 6px 6px; background: rgba(255,90,95,.06); margin-bottom: 6px; }
+  .titolo-evid { display: flex; align-items: center; gap: 6px; color: #FF7A7F; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px; margin: 0 4px 10px; }
+  .titolo-evid svg { width: 16px; height: 16px; }
+  .griglia-evid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .ric .tenue { white-space: nowrap; }
+  .ric .riga { flex-wrap: wrap; row-gap: 4px; }
   .foto { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--card2); }
   .foto-vuota { width: 100%; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; }
   .ric .corpo { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; }
@@ -302,12 +307,11 @@ function disegna() {
     : inEvidenza(a) !== inEvidenza(b) ? (inEvidenza(a) ? -1 : 1) // …e prima di tutte le altre
     : a.nome.localeCompare(b.nome));                              // poi le altre in ordine alfabetico
   document.getElementById("conteggio").textContent = `${ricette.length} ricette`;
-  let html = "";
+  let html = "", evid = "";
   for (const r of lista) {
     const nonVeg = (r.nonVegani || []).length ? `<span class="tag" style="background:#3D1C1E; color:var(--rosso)">non vegana</span>` : "";
     const stato = etichettaSezione(r);
-    html += `<button class="ric ${inEvidenza(r) ? "evid" : ""}" data-azione="apri" data-id="${sicuro(r.id)}">
-      ${inEvidenza(r) ? `<span class="bollino-evid">${FIOCCO}in evidenza</span>` : ""}
+    const scheda = `<button class="ric" data-azione="apri" data-id="${sicuro(r.id)}">
       ${r.img ? `<img class="foto" src="${urlFoto(r)}" alt="" loading="lazy">` : fotoVuota(r, 40)}
       <div class="corpo">
         <h3>${sicuro(r.nome)}</h3>
@@ -317,7 +321,10 @@ function disegna() {
         </div>
         ${stato || nonVeg ? `<div class="tags">${stato}${nonVeg}</div>` : ""}
       </div></button>`;
+    // le ricette in evidenza vanno tutte dentro un unico riquadro rosso, le altre direttamente nella griglia
+    if (inEvidenza(r)) evid += scheda; else html += scheda;
   }
+  if (evid) html = `<section class="gruppo-evid"><div class="titolo-evid">${FIOCCO}In evidenza</div><div class="griglia-evid">${evid}</div></section>` + html;
   if (filtri.stato === "lista") html = elencoAlfabetico(lista);
   if (!lista.length) html = `<p class="tenue" style="grid-column:1/-1; text-align:center; padding:30px 0">Nessuna ricetta con questi filtri.</p>`;
   document.getElementById("griglia").innerHTML = html;
