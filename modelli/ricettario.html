@@ -91,6 +91,7 @@
   </div>
   <div class="schede" id="schede-stato"></div>
   <div class="chips" id="chips-tipo"></div>
+  <div id="chips-lista"></div>
   <div id="filtri-attivi"></div>
   <div class="griglia" id="griglia"></div>
 </main>
@@ -113,6 +114,7 @@ const STATI = [
   { k: "tutte", n: "Tutte" },
   { k: "festivita", n: "Festività" },
   { k: "healthy", n: "Healthy" },
+  { k: "lista", n: "Lista completa" },
 ];
 const STAGIONI = [
   { k: "autunno", n: "Autunno", c: "#FF9E57" }, { k: "inverno", n: "Inverno", c: "#8FCBFF" },
@@ -158,7 +160,7 @@ function bollo(nome, c, bg, dim) { return `<span class="bollo" style="width:${di
 // =====================================================================
 const DATI = /*__DATI__*/null;
 let ricette = [];
-const filtri = { stato: "tutte", tipo: "", stagioni: [], gruppi: [], tempo: "" };
+const filtri = { sez: "", stato: "tutte", tipo: "", stagioni: [], gruppi: [], tempo: "" };
 
 // =====================================================================
 // 3) AIUTI
@@ -212,13 +214,33 @@ function fotoVuota(r, dim) {
   return `<div class="foto-vuota" style="background:${g.bg}; color:${g.c}">${icona(tipo.ico, dim)}</div>`;
 }
 
+// Lista completa: tutte le ricette in ordine alfabetico, divise per lettera, una riga ciascuna
+function elencoAlfabetico(lista) {
+  let html = "", lettera = "";
+  for (const r of lista) {
+    const l = r.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").charAt(0).toUpperCase();
+    if (l !== lettera) { lettera = l; html += `<div style="font-family:'Space Grotesk',sans-serif; color:var(--arancio); font-size:15px; margin:16px 0 4px">${sicuro(l)}</div>`; }
+    const tipi = (r.tipi || []).map(k => TIPI.find(t => t.k === k)?.n).filter(Boolean).join(" · ");
+    html += `<button data-azione="apri" data-id="${sicuro(r.id)}" style="display:flex; width:100%; align-items:center; gap:10px; padding:10px 4px; border:0; border-bottom:1px solid var(--riga); background:none; text-align:left; cursor:pointer">
+      <span class="pallini" style="flex-direction:column">${(r.gruppi || []).slice(0, 3).map(k => `<span class="pallino" style="background:${gruppo(k)?.c}"></span>`).join("")}</span>
+      <span style="flex:1; min-width:0"><span style="display:block; font-size:14px">${sicuro(r.nome)}</span><span class="tenue">${sicuro(tipi)}${r.tempo ? " · " + testoTempo(r.tempo) : ""}</span></span>
+      ${r.link && eVideo(r.link) ? `<span style="color:var(--arancio-chiaro)">${icona("video", 15)}</span>` : ""}
+      ${etichettaSezione(r)}
+    </button>`;
+  }
+  return html;
+}
+
 // =====================================================================
 // 4) ELENCO E FILTRI
 // =====================================================================
 function passaFiltri(r) {
   const testo = norma(document.getElementById("cerca").value);
   if (testo && !norma(r.nome).includes(testo) && !(r.ingredienti || []).some(i => norma(i).includes(testo))) return false;
-  if (filtri.stato !== "tutte" && r.sezione !== filtri.stato) return false;
+  if (filtri.stato === "lista") {
+    // nella lista completa la sezione si sceglie con i pulsanti "Healthy / Festività / Altre"
+    if (filtri.sez === "altre" ? r.sezione : (filtri.sez && r.sezione !== filtri.sez)) return false;
+  } else if (filtri.stato !== "tutte" && r.sezione !== filtri.stato) return false;
   if (filtri.tipo && !(r.tipi || []).includes(filtri.tipo)) return false;
   // stagione: una ricetta senza stagioni va bene tutto l'anno
   if (filtri.stagioni.length && (r.stagioni || []).length && !filtri.stagioni.some(s => r.stagioni.includes(s))) return false;
@@ -260,8 +282,15 @@ function disegna() {
         ${stato || nonVeg ? `<div class="tags">${stato}${nonVeg}</div>` : ""}
       </div></button>`;
   }
+  if (filtri.stato === "lista") html = elencoAlfabetico(lista);
   if (!lista.length) html = `<p class="tenue" style="grid-column:1/-1; text-align:center; padding:30px 0">Nessuna ricetta con questi filtri.</p>`;
   document.getElementById("griglia").innerHTML = html;
+  document.getElementById("griglia").style.display = filtri.stato === "lista" ? "block" : "";
+  // pulsanti in più che servono solo nella lista completa: sezione e ingrediente principale
+  const chip = (attivo, az, k, testo, col) => `<button class="chip ${attivo ? "si" : ""}" style="${attivo ? `color:${col || "var(--arancio-chiaro)"}; background:var(--card)` : ""}" data-azione="${az}" data-k="${k}">${testo}</button>`;
+  document.getElementById("chips-lista").innerHTML = filtri.stato !== "lista" ? "" :
+    `<div class="chips" style="margin-top:6px">${[["", "Tutte le sezioni"], ["healthy", "Healthy"], ["festivita", "Festività"], ["altre", "Altre"]].map(([k, n]) => chip(filtri.sez === k, "sez", k, n)).join("")}</div>
+     <div class="chips" style="margin-top:6px">${GRUPPI.map(g => chip(filtri.gruppi.includes(g.k), "f-gruppo-lista", g.k, icona(g.ico, 15) + g.n, g.c)).join("")}</div>`;
 }
 
 function apriFiltri() {
@@ -323,6 +352,8 @@ const AZIONI = {
   "chiudi-velo": (d, ev) => { if (ev.target.id === "velo") chiudiFoglio(); },
   "stato": d => { filtri.stato = d.k; disegna(); },
   "tipo": d => { filtri.tipo = d.k; disegna(); },
+  "sez": d => { filtri.sez = d.k; disegna(); },
+  "f-gruppo-lista": d => { inverti(filtri.gruppi, d.k); disegna(); },
   "filtri": () => apriFiltri(),
   "f-stagione": d => { inverti(filtri.stagioni, d.k); disegna(); apriFiltri(); },
   "f-gruppo": d => { inverti(filtri.gruppi, d.k); disegna(); apriFiltri(); },
