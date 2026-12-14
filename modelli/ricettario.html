@@ -111,9 +111,8 @@ const TIPI = [
 ];
 const STATI = [
   { k: "tutte", n: "Tutte" },
-  { k: "abituale", n: "Le mie" },
-  { k: "provare", n: "Da provare" },
-  { k: "speciale", n: "Occasioni speciali" },
+  { k: "festivita", n: "Festività" },
+  { k: "healthy", n: "Healthy" },
 ];
 const STAGIONI = [
   { k: "autunno", n: "Autunno", c: "#FF9E57" }, { k: "inverno", n: "Inverno", c: "#8FCBFF" },
@@ -200,6 +199,12 @@ function videoInstagram(url) {
   if (!m) return "";
   return `<iframe src="https://www.instagram.com/${m[1]}/${m[2]}/embed/" loading="lazy" title="Video della ricetta" style="width:100%; height:640px; border:0; border-radius:16px; margin-top:16px; background:#fff" allowfullscreen></iframe>`;
 }
+// Etichetta della sezione (campo "sezione": "festivita" o "healthy")
+function etichettaSezione(r) {
+  if (r.sezione === "festivita") return `<span class="tag" style="background:#2A2240; color:#B79CFF">festività</span>`;
+  if (r.sezione === "healthy") return `<span class="tag" style="background:#173226; color:#7BD88F">healthy</span>`;
+  return "";
+}
 // Il riquadro senza foto: colore e icona del gruppo principale
 function fotoVuota(r, dim) {
   const g = gruppo((r.gruppi || []).find(k => k !== "cereali") || (r.gruppi || [])[0]) || { c: "#FFB07A", bg: "#3A2416" };
@@ -213,7 +218,7 @@ function fotoVuota(r, dim) {
 function passaFiltri(r) {
   const testo = norma(document.getElementById("cerca").value);
   if (testo && !norma(r.nome).includes(testo) && !(r.ingredienti || []).some(i => norma(i).includes(testo))) return false;
-  if (filtri.stato !== "tutte" && (r.stato || "abituale") !== filtri.stato) return false;
+  if (filtri.stato !== "tutte" && r.sezione !== filtri.stato) return false;
   if (filtri.tipo && !(r.tipi || []).includes(filtri.tipo)) return false;
   // stagione: una ricetta senza stagioni va bene tutto l'anno
   if (filtri.stagioni.length && (r.stagioni || []).length && !filtri.stagioni.some(s => r.stagioni.includes(s))) return false;
@@ -243,8 +248,7 @@ function disegna() {
   let html = "";
   for (const r of lista) {
     const nonVeg = (r.nonVegani || []).length ? `<span class="tag" style="background:#3D1C1E; color:var(--rosso)">non vegana</span>` : "";
-    const stato = r.stato === "provare" ? `<span class="tag" style="background:var(--arancio-sfondo); color:var(--arancio-chiaro)">da provare</span>`
-      : r.stato === "speciale" ? `<span class="tag" style="background:#2A2240; color:#B79CFF">occasione speciale</span>` : "";
+    const stato = etichettaSezione(r);
     html += `<button class="ric" data-azione="apri" data-id="${sicuro(r.id)}">
       ${r.img ? `<img class="foto" src="${urlFoto(r)}" alt="" loading="lazy">` : fotoVuota(r, 40)}
       <div class="corpo">
@@ -290,8 +294,7 @@ function apriRicetta(id) {
         ${r.tempo ? `<span class="tag">${icona("orologio", 12)}${testoTempo(r.tempo)}</span>` : ""}
         ${r.porzioni ? `<span class="tag">${Number(r.porzioni)} porzioni</span>` : ""}
         ${stagioni.length ? stagioni.map(s => `<span class="tag" style="color:${s.c}">${s.n}</span>`).join("") : `<span class="tag">tutto l'anno</span>`}
-        ${r.stato === "provare" ? `<span class="tag" style="background:var(--arancio-sfondo); color:var(--arancio-chiaro)">da provare</span>` : ""}
-        ${r.stato === "speciale" ? `<span class="tag" style="background:#2A2240; color:#B79CFF">occasione speciale</span>` : ""}
+        ${etichettaSezione(r)}
       </div>
       ${(r.gruppi || []).length ? `<div class="chips a-capo" style="margin-top:12px">${r.gruppi.map(k => { const g = gruppo(k); return g ? `<span class="chip" style="color:${g.c}; background:${g.bg}; border-color:${g.bg}; cursor:default">${icona(g.ico, 15)}${g.n}</span>` : ""; }).join("")}</div>` : ""}
 
